@@ -22,8 +22,8 @@ export class ServerConfig extends Context.Tag("@halo/server/Services/ServerConfi
 >() {}
 
 export interface ServerConfigShape extends ServerPaths {
-  readonly logLevel: LogLevel.LogLevel;
-  readonly traceLevel: LogLevel.LogLevel;
+  readonly logLevel: LogLevel.Literal;
+  readonly traceLevel: LogLevel.Literal;
   readonly traceTimingEnabled: boolean;
   readonly mode: RuntimeMode;
   readonly host: string | undefined;
@@ -39,10 +39,25 @@ export interface ServerPaths {
   readonly settingsPath: string;
 }
 
+const LogLevelLiteral: ReadonlyArray<LogLevel.Literal> = [
+  "All",
+  "Fatal",
+  "Error",
+  "Warning",
+  "Info",
+  "Debug",
+  "Trace",
+  "None",
+];
+
 const EnvServerConfig = Config.all({
   enableTracing: Config.boolean("HALO_ENABLE_TRACING").pipe(Config.withDefault(false)),
-  logLevel: Config.logLevel("HALO_LOG_LEVEL").pipe(Config.withDefault(LogLevel.Info)),
-  traceLevel: Config.logLevel("HALO_TRACE_LEVEL").pipe(Config.withDefault(LogLevel.Trace)),
+  logLevel: Config.literal<ReadonlyArray<LogLevel.Literal>>(...LogLevelLiteral)(
+    "HALO_LOG_LEVEL",
+  ).pipe(Config.withDefault("Info")),
+  traceLevel: Config.literal<ReadonlyArray<LogLevel.Literal>>(...LogLevelLiteral)(
+    "HALO_TRACE_LEVEL",
+  ).pipe(Config.withDefault("Trace")),
   traceTiming: Config.boolean("HALO_TRACE_TIMING").pipe(Config.withDefault(true)),
   home: Config.string("HALO_HOME").pipe(Config.option, Config.map(Option.getOrUndefined)),
   mode: Schema.Config("HALO_MODE", RuntimeMode).pipe(

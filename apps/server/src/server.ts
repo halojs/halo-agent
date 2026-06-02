@@ -58,9 +58,9 @@ export const PlatformLive = Layer.unwrapScoped(
 export const ServerLoggerLive = Layer.unwrapScoped(
   Effect.gen(function* () {
     const config = yield* ServerConfig;
-    const minimumLogLevelLayer = Logger.minimumLogLevel(config.logLevel);
+    const minimumLogLevelLayer = Logger.minimumLogLevel(LogLevel.fromLiteral(config.logLevel));
     const baseLogger = Logger.replace(Logger.defaultLogger, Logger.prettyLogger());
-    const loggerLayer = LogLevel.greaterThan(config.traceLevel, LogLevel.None)
+    const loggerLayer = LogLevel.greaterThan(LogLevel.fromLiteral(config.traceLevel), LogLevel.None)
       ? Layer.merge(baseLogger, Logger.add(Logger.tracerLogger))
       : baseLogger;
 
