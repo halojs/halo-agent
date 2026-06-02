@@ -15,12 +15,14 @@
   },
   "type": "module",
   "scripts": {
+    "dev": "node src/bin.ts",
     "lint": "oxlint",
     "format": "oxfmt",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@effect/cli": "catalog:server",
     "@effect/platform": "catalog:prod",
     "@effect/platform-bun": "catalog:prod",
     "@effect/platform-node": "catalog:prod",

@@ -1,11 +1,9 @@
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import * as Logger from "effect/Logger";
-import * as LogLevel from "effect/LogLevel";
-import { ServerConfig } from "./config";
+import { ServerConfig } from "./config.ts";
 
 /**
- * HTTP server layer
+ * HTTP 服务器层
  *
  * @category Layers
  */
@@ -34,7 +32,7 @@ export const HttpServerLive = Layer.unwrapScoped(
 );
 
 /**
- * Platform context layer
+ * 平台上下文层
  *
  * @category Layers
  */
@@ -47,23 +45,5 @@ export const PlatformLive = Layer.unwrapScoped(
       const { layer } = yield* Effect.promise(() => import("@effect/platform-node/NodeContext"));
       return layer;
     }
-  }),
-);
-
-/**
- * Server logger layer
- *
- * @category Layers
- */
-export const ServerLoggerLive = Layer.unwrapScoped(
-  Effect.gen(function* () {
-    const config = yield* ServerConfig;
-    const minimumLogLevelLayer = Logger.minimumLogLevel(LogLevel.fromLiteral(config.logLevel));
-    const baseLogger = Logger.replace(Logger.defaultLogger, Logger.prettyLogger());
-    const loggerLayer = LogLevel.greaterThan(LogLevel.fromLiteral(config.traceLevel), LogLevel.None)
-      ? Layer.merge(baseLogger, Logger.add(Logger.tracerLogger))
-      : baseLogger;
-
-    return Layer.mergeAll(minimumLogLevelLayer, loggerLayer);
   }),
 );
