@@ -7,7 +7,7 @@ import { ServerConfig } from "./config.ts";
  *
  * @category Layers
  */
-export const HttpServerLive = Layer.unwrapScoped(
+export const HttpServerLive = Layer.unwrap(
   Effect.gen(function* () {
     const config = yield* ServerConfig;
     if (typeof Bun !== "undefined") {
@@ -32,18 +32,24 @@ export const HttpServerLive = Layer.unwrapScoped(
 );
 
 /**
- * 平台上下文层
+ * 平台服务层
  *
  * @category Layers
  */
-export const PlatformLive = Layer.unwrapScoped(
+export const PlatformServicesLive = Layer.unwrap(
   Effect.gen(function* () {
     if (typeof Bun !== "undefined") {
-      const { layer } = yield* Effect.promise(() => import("@effect/platform-bun/BunContext"));
+      const { layer } = yield* Effect.promise(() => import("@effect/platform-bun/BunServices"));
       return layer;
     } else {
-      const { layer } = yield* Effect.promise(() => import("@effect/platform-node/NodeContext"));
+      const { layer } = yield* Effect.promise(() => import("@effect/platform-node/NodeServices"));
       return layer;
     }
+  }),
+);
+
+export const makeServerLayer = Layer.unwrap(
+  Effect.gen(function* () {
+    const config = yield* ServerConfig;
   }),
 );

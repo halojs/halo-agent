@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Logger from "effect/Logger";
-import * as LogLevel from "effect/LogLevel";
+import * as References from "effect/References";
 import { ServerConfig } from "./config.ts";
 
 /**
@@ -9,14 +9,13 @@ import { ServerConfig } from "./config.ts";
  *
  * @category Layers
  */
-export const ServerLoggerLive = Layer.unwrapScoped(
+export const ServerLoggerLive = Layer.unwrap(
   Effect.gen(function* () {
     const config = yield* ServerConfig;
-    const minimumLogLevelLayer = Logger.minimumLogLevel(LogLevel.fromLiteral(config.logLevel));
-    const baseLogger = Logger.replace(Logger.defaultLogger, Logger.prettyLogger());
-    const loggerLayer = LogLevel.greaterThan(LogLevel.fromLiteral(config.traceLevel), LogLevel.None)
-      ? Layer.merge(baseLogger, Logger.add(Logger.tracerLogger))
-      : baseLogger;
+    const minimumLogLevelLayer = Layer.succeed(References.MinimumLogLevel, config.logLevel);
+    const loggerLayer = Logger.layer([Logger.consolePretty(), Logger.tracerLogger], {
+      mergeWithExisting: false,
+    });
 
     return Layer.mergeAll(minimumLogLevelLayer, loggerLayer);
   }),

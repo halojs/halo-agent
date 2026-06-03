@@ -1,10 +1,9 @@
-import { Args, Command, Options } from "@effect/cli";
 import * as Effect from "effect/Effect";
-import * as FiberRef from "effect/FiberRef";
 import * as Option from "effect/Option";
+import { Argument, Command, Flag, GlobalFlag } from "effect/unstable/cli";
 import { makeServerConfig, RuntimeMode } from "./config.ts";
 
-export interface ServerCommandOptions {
+export interface ServerCommandFlags {
   readonly cwd: Option.Option<string>;
   readonly mode: Option.Option<RuntimeMode>;
   readonly host: Option.Option<string>;
@@ -12,34 +11,33 @@ export interface ServerCommandOptions {
   readonly baseDir: Option.Option<string>;
 }
 
-export const startServerCommandOptions = {
-  cwd: Args.text({ name: "cwd" }).pipe(
-    Args.withDescription("Current working directory path."),
-    Args.optional,
+export const startServerCommandFlags = {
+  cwd: Argument.string("cwd").pipe(
+    Argument.withDescription("Current working directory path."),
+    Argument.optional,
   ),
-  mode: Options.choice("mode", RuntimeMode.literals).pipe(
-    Options.withDescription("Runtime mode. `desktop` keeps loopback defaults unless overridden."),
-    Options.optional,
+  mode: Flag.choice("mode", RuntimeMode.literals).pipe(
+    Flag.withDescription("Runtime mode. `desktop` keeps loopback defaults unless overridden."),
+    Flag.optional,
   ),
-  host: Options.text("host").pipe(
-    Options.withDescription("Host/interface to bind. (equivalent to `HALO_HOST`)."),
-    Options.optional,
+  host: Flag.string("host").pipe(
+    Flag.withDescription("Host/interface to bind. (equivalent to `HALO_HOST`)."),
+    Flag.optional,
   ),
-  port: Options.integer("port").pipe(
-    Options.withDescription("Port for the HTTP/WebSocket server. (equivalent to `HALO_PORT`)."),
-    Options.optional,
+  port: Flag.integer("port").pipe(
+    Flag.withDescription("Port for the HTTP/WebSocket server. (equivalent to `HALO_PORT`)."),
+    Flag.optional,
   ),
-  baseDir: Options.text("base-dir").pipe(
-    Options.withDescription("Base directory path (equivalent to `HALO_HOME`)."),
-    Options.optional,
+  baseDir: Flag.string("base-dir").pipe(
+    Flag.withDescription("Base directory path (equivalent to `HALO_HOME`)."),
+    Flag.optional,
   ),
 };
 
-export const runServerCommand = (options: ServerCommandOptions) =>
+export const runServerCommand = (flags: ServerCommandFlags) =>
   Effect.gen(function* () {
-    const logLevel = yield* FiberRef.get(FiberRef.currentMinimumLogLevel);
-    // oxlint-disable-next-line no-underscore-dangle
-    const config = yield* makeServerConfig(options, Option.some(logLevel._tag));
+    const logLevel = yield* GlobalFlag.LogLevel;
+    const config = yield* makeServerConfig(flags, logLevel);
 
     console.log(config);
   });
@@ -49,7 +47,7 @@ export const runServerCommand = (options: ServerCommandOptions) =>
  *
  * @category Commands
  */
-export const startCommand = Command.make("start", startServerCommandOptions).pipe(
+export const startCommand = Command.make("start", startServerCommandFlags).pipe(
   Command.withDescription("Run the Halo server."),
-  Command.withHandler((options) => runServerCommand(options)),
+  Command.withHandler((flags) => runServerCommand(flags)),
 );

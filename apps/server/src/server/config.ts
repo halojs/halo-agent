@@ -1,30 +1,23 @@
-import type { ServerCommandOptions } from "./command.ts";
-import * as FileSystem from "@effect/platform/FileSystem";
-import * as Path from "@effect/platform/Path";
+import type { ServerCommandFlags } from "./command.ts";
 import * as Config from "effect/Config";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
 import * as LogLevel from "effect/LogLevel";
 import * as Option from "effect/Option";
+import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as NodeOS from "node:os";
-import { undefinedToOption } from "../utils.ts";
 
 export const DEFAULT_PORT = 3603;
 export const DEFAULT_CONFIG_DIR_NAME = ".halo";
 
-export const RuntimeMode = Schema.Literal("web", "desktop");
+export const RuntimeMode = Schema.Literals(["web", "desktop"]);
 export type RuntimeMode = typeof RuntimeMode.Type;
 
-export const LogLevelLiteral: ReadonlyArray<LogLevel.Literal> = LogLevel.allLevels.map(
-  // oxlint-disable-next-line no-underscore-dangle
-  (level) => level._tag as LogLevel.Literal,
-);
-
-export class ServerConfig extends Context.Tag("@halo/server/Services/ServerConfig")<
-  ServerConfig,
-  ServerConfigShape
->() {}
+export class ServerConfig extends Context.Service<ServerConfig, ServerConfigShape>()(
+  "@halo/server/Services/ServerConfig",
+) {}
 
 export interface ServerConfigShape extends ServerPaths {
   readonly mode: RuntimeMode;
@@ -32,8 +25,8 @@ export interface ServerConfigShape extends ServerPaths {
   readonly port: number;
   readonly baseDir: string;
   readonly clientDir: string | undefined;
-  readonly logLevel: LogLevel.Literal;
-  readonly traceLevel: LogLevel.Literal;
+  readonly logLevel: LogLevel.LogLevel;
+  readonly traceLevel: LogLevel.LogLevel;
   readonly traceTimingEnabled: boolean;
 }
 
@@ -121,17 +114,15 @@ export interface ServerPaths {
 }
 
 const EnvServerConfig = Config.all({
-  mode: Schema.Config("HALO_MODE", RuntimeMode).pipe(
+  mode: Config.schema(RuntimeMode, "HALO_MODE").pipe(
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
   host: Config.string("HALO_HOST").pipe(Config.option, Config.map(Option.getOrUndefined)),
   port: Config.port("HALO_PORT").pipe(Config.option, Config.map(Option.getOrUndefined)),
   haloHome: Config.string("HALO_HOME").pipe(Config.option, Config.map(Option.getOrUndefined)),
-  logLevel: Config.literal(...LogLevelLiteral)("HALO_LOG_LEVEL").pipe(Config.withDefault("Info")),
-  traceMinLevel: Config.literal(...LogLevelLiteral)("HALO_TRACE_MIN_LEVEL").pipe(
-    Config.withDefault("Info"),
-  ),
+  logLevel: Config.logLevel("HALO_LOG_LEVEL").pipe(Config.withDefault("Info")),
+  traceMinLevel: Config.logLevel("HALO_TRACE_MIN_LEVEL").pipe(Config.withDefault("Info")),
   traceTimingEnabled: Config.boolean("HALO_TRACE_TIMING_ENABLED").pipe(Config.withDefault(true)),
 });
 
@@ -240,8 +231,8 @@ const resolveClientDirectory = Effect.fn(function* () {
  * @category Services
  */
 export const makeServerConfig = (
-  options: ServerCommandOptions,
-  cliLogLevel: Option.Option<LogLevel.Literal>,
+  options: ServerCommandFlags,
+  cliLogLevel: Option.Option<LogLevel.LogLevel>,
 ) =>
   Effect.gen(function* () {
     const env = yield* EnvServerConfig;
@@ -254,15 +245,15 @@ export const makeServerConfig = (
     };
 
     const mode: RuntimeMode = Option.getOrElse(
-      Option.firstSomeOf([normalizedOptions.mode, undefinedToOption(env.mode)]),
+      Option.firstSomeOf([normalizedOptions.mode, Option.fromUndefinedOr(env.mode)]),
       () => "web",
     );
     const host = Option.getOrElse(
-      Option.firstSomeOf([normalizedOptions.host, undefinedToOption(env.host)]),
+      Option.firstSomeOf([normalizedOptions.host, Option.fromUndefinedOr(env.host)]),
       () => (mode === "desktop" ? "127.0.0.1" : undefined),
     );
     const port = yield* Option.match(
-      Option.firstSomeOf([normalizedOptions.port, undefinedToOption(env.port)]),
+      Option.firstSomeOf([normalizedOptions.port, Option.fromUndefinedOr(env.port)]),
       {
         onSome: (value) => Effect.succeed(value),
         onNone: () => Effect.succeed(DEFAULT_PORT),
@@ -270,7 +261,7 @@ export const makeServerConfig = (
     );
     const baseDir = yield* resolveHomeDir(
       Option.getOrUndefined(
-        Option.firstSomeOf([normalizedOptions.baseDir, undefinedToOption(env.haloHome)]),
+        Option.firstSomeOf([normalizedOptions.baseDir, Option.fromUndefinedOr(env.haloHome)]),
       ),
     );
     const serverPaths = yield* resolveServerPath(baseDir);
