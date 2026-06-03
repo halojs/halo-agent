@@ -18,20 +18,17 @@
     "dev": "node src/bin.ts",
     "lint": "oxlint",
     "format": "oxfmt",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsgo --noEmit",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@effect/cli": "catalog:server",
-    "@effect/platform": "catalog:prod",
-    "@effect/platform-bun": "catalog:prod",
-    "@effect/platform-node": "catalog:prod",
-    "effect": "catalog:prod"
+    "@effect/platform-bun": "catalog:effect",
+    "@effect/platform-node": "catalog:effect",
+    "@effect/platform-node-shared": "catalog:effect",
+    "effect": "catalog:effect"
   },
   "devDependencies": {
-    "@effect/language-service": "catalog:dev",
-    "@effect/vitest": "catalog:testing",
-    "@halo-ai/web": "workspace:*",
+    "@effect/vitest": "catalog:effect",
     "@types/bun": "catalog:types",
     "@types/node": "catalog:types",
     "oxfmt": "catalog:build",

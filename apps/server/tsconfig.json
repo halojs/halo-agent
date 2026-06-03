@@ -5,5 +5,5 @@
     "lib": ["ESNext", "ESNext.Disposable"],
     "types": ["node"]
   },
-  "include": ["src"]
+  "include": ["src", "test"]
 }

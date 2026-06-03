@@ -23,15 +23,14 @@
   "scripts": {
     "lint": "oxlint",
     "format": "oxfmt",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsgo --noEmit",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "effect": "catalog:prod"
+    "effect": "catalog:effect"
   },
   "devDependencies": {
-    "@effect/language-service": "catalog:dev",
-    "@effect/vitest": "catalog:testing",
+    "@effect/vitest": "catalog:effect",
     "oxfmt": "catalog:build",
     "oxlint": "catalog:build",
     "typescript": "catalog:build",

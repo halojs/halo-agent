@@ -20,11 +20,10 @@
     "preview": "vite preview",
     "lint": "oxlint",
     "format": "oxfmt",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsgo --noEmit",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@halo-ai/contracts": "workspace:*",
     "@tanstack/react-query": "catalog:web",
     "@tanstack/react-router": "catalog:web",
     "react": "catalog:web",
@@ -33,8 +32,6 @@
   "devDependencies": {
     "@babel/core": "catalog:dev",
     "@base-ui/react": "catalog:web",
-    "@effect/language-service": "catalog:dev",
-    "@effect/vitest": "catalog:testing",
     "@fontsource-variable/geist": "catalog:assets",
     "@fontsource-variable/inter": "catalog:assets",
     "@fontsource-variable/noto-sans": "catalog:assets",

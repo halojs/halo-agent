@@ -22,18 +22,17 @@
     "build": "tsdown",
     "lint": "oxlint",
     "format": "oxfmt",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsgo --noEmit",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "@halo-ai/contracts": "workspace:*",
-    "effect": "catalog:prod",
+    "effect": "catalog:effect",
     "electron": "catalog:desktop",
     "electron-updater": "catalog:desktop"
   },
   "devDependencies": {
-    "@effect/language-service": "catalog:dev",
-    "@effect/vitest": "catalog:testing",
+    "@effect/vitest": "catalog:effect",
     "@types/node": "catalog:types",
     "oxfmt": "catalog:build",
     "oxlint": "catalog:build",
