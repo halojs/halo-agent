@@ -29,7 +29,7 @@ ensure_repo() {
 }
 
 # Effect
-ensure_repo "effect" "https://github.com/Effect-TS/effect.git" "main"
+ensure_repo "effect" "https://github.com/Effect-TS/effect-smol.git" "main"
 
 # TanStack Router
 ensure_repo "tanstack-router" "https://github.com/TanStack/router.git" "main"
